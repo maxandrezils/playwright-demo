@@ -1,82 +1,121 @@
 # Playwright Demo
 
-This repository contains a simple demonstration of using Playwright for browser automation testing. Playwright is a powerful tool for automating interactions with web browsers, allowing you to write tests that simulate user actions such as clicking buttons, filling out forms, and navigating between pages.
+A self-contained demo project for learning end-to-end testing with [Playwright](https://playwright.dev/).
 
-## Getting Started
+The repository contains two things:
 
-Follow these instructions to get a copy of the project up and running on your local machine for testing purposes.
+1. **A local Swag Labs store clone** — an [Astro](https://astro.build/) site that recreates the Sauce Labs demo store (login, inventory, cart, and a three-step checkout). All state lives in the browser's `localStorage`/`sessionStorage`, so there is no backend or account to set up.
+2. **A Playwright test suite** — page objects, data-driven scenarios, and specs that exercise the store in Chromium, Firefox, and WebKit.
 
-### Prerequisites
+Because the site is built into this repo, the tests run against a known, versioned target instead of the public saucedemo.com. Playwright builds the site and serves it automatically before running tests.
 
-To run the tests, you'll need to have Node.js and npm installed on your machine.
+## Requirements
 
-- [Node.js](https://nodejs.org/) - JavaScript runtime
-- [npm](https://www.npmjs.com/) - Package manager for JavaScript
+- [Node.js](https://nodejs.org/) 18 or newer
+- [pnpm](https://pnpm.io/) 8 or newer
 
-### Installation
-
-1. Clone the repository to your local machine:
-
-   ```bash
-   git clone https://github.com/maxandrezils/playwright-demo.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd playwright-demo
-   ```
-
-3. Install the project dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-### Running the Tests
-
-To run the automated tests using Playwright, execute the following command:
+## Getting started
 
 ```bash
-pnpm test
+git clone https://github.com/maxandrezils/playwright-demo.git
+cd playwright-demo
+pnpm install
+pnpm exec playwright install --with-deps
 ```
 
-This command will launch the specified browser (default is Chromium) and execute the test cases defined in the `tests` directory.
+`pnpm exec playwright install` downloads the browser binaries Playwright drives. You only need to run it again after upgrading Playwright.
 
-### Configuration
+## Running the demo site
 
-You can configure the browser and other settings for the tests in the `playwright.config.js` file. By default, the tests are configured to run in Chromium. You can also specify other browsers such as Firefox or WebKit.
-
-### Writing Tests
-
-The test cases are written using TypeScript and can be found in the `tests` directory. You can create new test files or modify existing ones to suit your testing needs. Playwright provides a rich set of APIs for interacting with web pages, which you can use to simulate user actions and verify expected behavior.
-
-
-## Running Linting:
-
-To check for linting errors and warnings:
-
-```Bash
-pnpm lint
+```bash
+pnpm dev        # Astro dev server at http://127.0.0.1:4322
+pnpm build      # build static HTML/JS/CSS into dist/
+pnpm preview    # preview the production build
 ```
 
-To fix potential issues automatically (where applicable):
+To run the built site the same way the tests do (without Astro):
 
-```Bash
-pnpm lint:fix
+```bash
+pnpm build && node scripts/serve.mjs 4322
 ```
 
+Log in at `http://127.0.0.1:4322/` with any accepted username and the password `secret_sauce`. The accepted usernames are listed on the login page; `standard_user` is the one the test suite uses. `locked_out_user` always shows a "locked out" error.
+
+## Running the tests
+
+Playwright starts its own server (`pnpm build && node scripts/serve.mjs 4322`) before running tests, so you do not need to start the dev server yourself.
+
+```bash
+pnpm test:all      # run every test
+pnpm test:smoke    # run tests tagged @smoke
+pnpm test:visual   # run tests tagged @visual
+```
+
+Other useful invocations:
+
+```bash
+pnpm exec playwright test tests/spec/login.spec.ts   # a single spec
+pnpm exec playwright test --project=chromium         # one browser only
+pnpm exec playwright test --ui                       # interactive UI mode
+pnpm exec playwright show-report                     # open the last HTML report
+```
+
+Notes:
+
+- `test:smoke` and `test:visual` rely on `@smoke` / `@visual` tags in test titles. No tests carry those tags yet, so those commands currently match nothing; tag tests as you add them (for example `test("... @smoke", ...)`).
+- Playwright runs Chromium, Firefox, and WebKit by default. Browser binaries must be installed first.
+- On CI, tests retry twice and run with a single worker. Locally they run fully parallel with no retries.
+- Traces are captured on the first retry, and the HTML report is written to `playwright-report/`.
+
+## Project layout
+
+```
+src/
+  pages/          Astro pages (one per store screen)
+  layouts/        Shared page chrome, header, cart badge, side menu
+  scripts/        Client-side store: session, cart, checkout info
+  data/           Product catalogue
+  styles/         Global CSS
+public/img/       Product SVGs
+scripts/serve.mjs Minimal static file server for dist/ (used by Playwright)
+tests/
+  spec/           Playwright spec files (*.spec.ts)
+  pom/
+    pages/        Page objects, one per screen
+    components/   Shared components (e.g. header)
+  scenarios/      Data tables consumed by specs
+docs/             Project documentation (see below)
+```
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — how the demo store works: pages, auth, cart and checkout state, and the static server.
+- [docs/testing.md](docs/testing.md) — testing conventions: page objects, scenario data, adding specs, configuration, and known gaps.
+- [docs/routes-and-testids.md](docs/routes-and-testids.md) — route reference with the `data-test` selectors and storage keys each screen uses.
+
+## Linting and formatting
+
+```bash
+pnpm lint       # format tests/ with Biome (writes changes)
+pnpm lint:fix   # same as pnpm lint
+```
+
+Biome is configured in `biome.json` with 4-space indentation, double quotes, and no semicolons. The current `lint` script only formats the `tests/` directory; it does not check `src/`. VS Code users with the recommended Biome extension get format-on-save through `.vscode/settings.json`. A Husky `pre-commit` hook is installed by `pnpm install`.
+
+## CI
+
+Two GitHub Actions workflows run on pushes and pull requests to `main`:
+
+- `Playwright Tests` installs dependencies and browsers with pnpm and runs the full suite, uploading `playwright-report/` as an artifact.
+- `Lint TypeScript` runs the `lint` script.
 
 ## Contributing
 
-Contributions are welcome! If you find any issues or have suggestions for improvements, feel free to open an issue or submit a pull request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Contributions are welcome. Open an issue or pull request, keep new specs and page objects consistent with the conventions in [docs/testing.md](docs/testing.md), and run `pnpm lint` and `pnpm test:all` before pushing.
 
 ## Acknowledgments
 
-- [Playwright](https://playwright.dev/) - Browser automation library by Microsoft
-- [Node.js](https://nodejs.org/) - JavaScript runtime
-- [npm](https://www.npmjs.com/) - Package manager for JavaScript
+- [Playwright](https://playwright.dev/) — browser automation library by Microsoft
+- [Astro](https://astro.build/) — static site framework
+- [Biome](https://biomejs.dev/) — formatter and linter
+- [Sauce Labs](https://saucelabs.com/) — the demo store this site recreates
