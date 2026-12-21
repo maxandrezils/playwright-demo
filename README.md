@@ -11,7 +11,7 @@ Because the site is built into this repo, the tests run against a known, version
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 22.23.4 or newer
+- [Node.js](https://nodejs.org/) 24.24.0 or newer
 - [pnpm](https://pnpm.io/) 12 or newer
 
 ## Getting started
