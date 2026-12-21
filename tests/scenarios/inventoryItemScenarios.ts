@@ -1,18 +1,32 @@
 export const inventoryItemScenarios = [
     {
-        testCase: "Add backpack from individual item screen.",
+        testCase: "Sauce Labs Backpack",
         item: "sauce-labs-backpack",
+        tag: "@smoke",
     },
     {
-        testCase: "Add Bike light from individual item screen.",
+        testCase: "Sauce Labs Bike Light",
         item: "sauce-labs-bike-light",
+        tag: "",
     },
     {
-        testCase: "Add Bolt t-shirt from individual item screen.",
+        testCase: "Sauce Labs Bolt T-Shirt",
         item: "sauce-labs-bolt-t-shirt",
+        tag: "",
     },
     {
-        testCase: "Add fleece jacket from individual item screen.",
+        testCase: "Sauce Labs Fleece Jacket",
         item: "sauce-labs-fleece-jacket",
+        tag: "",
+    },
+    {
+        testCase: "Sauce Labs Onesie",
+        item: "sauce-labs-onesie",
+        tag: "",
+    },
+    {
+        testCase: "Test.allTheThings() T-Shirt (Red)",
+        item: "test.allthethings()-t-shirt-(red)",
+        tag: "",
     },
 ]

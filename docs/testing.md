@@ -57,19 +57,36 @@ Examples:
 
 - `loginScenarios.ts` — locked user, unknown user, wrong password, missing username/password, each with the expected error message.
 - `inventoryScenarios.ts` — each sort option and the product expected first.
-- `checkoutStepOne.ts` — missing-field combinations for the checkout form.
-- `inventoryItemScenarios.ts` — products used by the add/remove from item detail tests.
+- `inventoryItemScenarios.ts` — all six products, with optional `@smoke` tag.
+- `addFromInventory.ts` — all six products for adding/removing directly from the inventory grid.
+- `yourCart.ts` — cart items used by the remove-item tests.
+- `checkoutStepOne.ts` — missing-field combinations and the expected validation error for each.
+- `checkoutStepTwo.ts` — cart contents with expected subtotal, tax, and total.
+- `checkoutComplete.ts` — full checkout journey items, customer info, expected total, and optional tags.
+
+Scenario entries may include a `tag` string (for example `"@smoke"`, `"@visual"`, or `"@smoke @visual"`). Specs append it to the generated test title when present; use `""` when untagged.
 
 ### Current specs
 
+There are 44 tests per browser project (132 total). Every spec asserts real behaviour.
+
 | Spec | Covers |
 | --- | --- |
-| `login.spec.ts` | Valid login, logout, and every invalid-login scenario |
-| `inventory.spec.ts` | Sorting the inventory by name and price |
-| `inventoryItem.spec.ts` | Adding/removing products from the individual item page and cart badge state |
-| `checkoutStepOne.spec.ts` | Submitting the checkout information form with missing fields |
-| `yourCart.spec.ts`, `checkoutStepTwo.spec.ts` | Placeholders (empty) |
-| `checkoutComplete.spec.ts` | Placeholder test body (no assertions yet) |
+| `login.spec.ts` | Valid login (`@smoke`), logout (`@smoke`), and every invalid-login error message |
+| `inventory.spec.ts` | Sorting the inventory by name and price (`@visual`) |
+| `inventoryItem.spec.ts` | All six products: product name on the detail page, add/remove, button state, and cart badge count/visibility |
+| `addFromInventory.spec.ts` | All six products added and removed from the inventory grid, plus a multi-item badge and cart contents test |
+| `yourCart.spec.ts` | Empty-cart state and blocked checkout, Continue Shopping, removing items, and checkout navigation |
+| `checkoutStepOne.spec.ts` | Validation errors for missing fields (`@visual`), plus valid info advancing to the overview with correct totals |
+| `checkoutStepTwo.spec.ts` | Overview item names and subtotal/tax/total for single and multiple items, and Cancel returning to the cart |
+| `checkoutComplete.spec.ts` | Full journey from inventory through cart and checkout to confirmation, badge cleared, and Back to inventory |
+
+### Tags
+
+- `@smoke` — critical-path tests: login/logout, add/remove item, cart remove/empty-checkout, overview totals/cancel, full checkout journey. 14 per browser.
+- `@visual` — rendered UI state/order checks: inventory sort order, checkout validation error display, confirmation screen. These are DOM/text assertions, not pixel diffs. 8 per browser.
+
+Run either suite with `pnpm test:smoke` or `pnpm test:visual`.
 
 ## Adding a test
 
@@ -83,9 +100,9 @@ Tag new tests when they fit a suite: `@smoke` for critical-path checks and `@vis
 
 ## Known gaps and caveats
 
-- **No tags yet.** No spec currently contains `@smoke` or `@visual`, so `test:smoke` and `test:visual` match zero tests.
+- **No pixel visual snapshots.** `@visual` marks DOM/text/order checks; there are no screenshot baselines to maintain across operating systems.
+- **Untested menu actions.** Reset App State, All Items, About, and direct navigation to protected pages without a session are not covered yet; see `TODO`.
 - **No `test` script.** `package.json` defines `test:all`, `test:smoke`, and `test:visual`; use `pnpm test:all` (or `pnpm exec playwright test`).
 - **Lint is format-only.** `pnpm lint` runs `biome format --write ./tests`, which rewrites files and ignores `src/`.
-- **CI lint workflow is stale.** `.github/workflows/lint.yml` uses Node 16 and npm, while the project requires Node 18+ and pnpm; `playwright.yml` pins pnpm 8 and Node 18, and both workflows use older action versions (`actions/*@v3`).
+- **CI lint is format-only.** Both workflows use pnpm 8, Node 20, current action versions (`checkout@v4`, `setup-node@v4`, `pnpm/action-setup@v4`, `upload-artifact@v4`), and `pnpm install --frozen-lockfile`. The lint job runs `pnpm lint`, which rewrites `tests/` with Biome but does not fail on unformatted code or check `src/`.
 - **WebKit and Firefox** require their Playwright browser binaries to be installed (`pnpm exec playwright install --with-deps`).
-- Checkout step two and complete have no real test coverage yet; see `TODO` for planned scenarios.

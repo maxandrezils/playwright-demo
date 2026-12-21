@@ -1,5 +1,6 @@
 # TODO
-- Add scenarios for checkout
-    - Add to cart from inventory
-    - Add to cart from inventory_item
-    - attempt to checkout with no items in cart.
+- Add scenarios for shared header/menu behaviour
+    - Reset App State clears the cart
+    - All Items navigates back to inventory
+    - Protected pages redirect to login when there is no session
+- Consider screenshot-based visual regression coverage for @visual scenarios

@@ -11,7 +11,7 @@ test.describe("Inventory Scenarios:", () => {
     })
 
     for (const inventoryOrderScenario of inventoryOrderScenarios) {
-        test(`Inventory Order Scenario: ${inventoryOrderScenario.testCase}`, async ({
+        test(`Inventory Order Scenario: ${inventoryOrderScenario.testCase} @visual`, async ({
             page,
         }) => {
             const inventoryPage = new InventoryPage(page)
@@ -23,8 +23,4 @@ test.describe("Inventory Scenarios:", () => {
             )
         })
     }
-
-    test.afterEach(async ({ page }) => {
-        await page.close()
-    })
 })

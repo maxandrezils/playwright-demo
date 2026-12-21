@@ -1,6 +1,7 @@
 import { test } from "@playwright/test"
 import { Header } from "../pom/components/header.page"
 import { InventoryPage } from "../pom/pages/inventory.page"
+import { InventoryItemPage } from "../pom/pages/inventoryItem.page"
 import { LoginPage } from "../pom/pages/login.page"
 import { inventoryItemScenarios } from "../scenarios/inventoryItemScenarios"
 
@@ -12,26 +13,49 @@ test.describe("Inventory Item Scenarios:", () => {
     })
 
     for (const inventoryItemScenario of inventoryItemScenarios) {
-        test(`Add: ${inventoryItemScenario.testCase}`, async ({ page }) => {
+        const tag = inventoryItemScenario.tag
+            ? ` ${inventoryItemScenario.tag}`
+            : ""
+        test(`Add: ${inventoryItemScenario.testCase} from individual item screen${tag}`, async ({
+            page,
+        }) => {
             const inventoryPage = new InventoryPage(page)
-            const headerPage = new Header(page)
+            const inventoryItemPage = new InventoryItemPage(page)
+            const header = new Header(page)
             await inventoryPage.navigateToIndividualItem(
                 inventoryItemScenario.item,
             )
-            await inventoryPage.addToCart(inventoryItemScenario.item)
-            await headerPage.countItemsInCart()
+            await inventoryItemPage.expectProductName(
+                inventoryItemScenario.testCase,
+            )
+            await inventoryItemPage.addToCart(inventoryItemScenario.item)
+            await inventoryItemPage.expectRemoveButtonVisible(
+                inventoryItemScenario.item,
+            )
+            await header.expectCartBadgeCount(1)
         })
     }
+
     for (const inventoryItemScenario of inventoryItemScenarios) {
-        test(`Remove: ${inventoryItemScenario.testCase}`, async ({ page }) => {
+        const tag = inventoryItemScenario.tag
+            ? ` ${inventoryItemScenario.tag}`
+            : ""
+        test(`Remove: ${inventoryItemScenario.testCase} from individual item screen${tag}`, async ({
+            page,
+        }) => {
             const inventoryPage = new InventoryPage(page)
-            const headerPage = new Header(page)
+            const inventoryItemPage = new InventoryItemPage(page)
+            const header = new Header(page)
             await inventoryPage.navigateToIndividualItem(
                 inventoryItemScenario.item,
             )
-            await inventoryPage.addToCart(inventoryItemScenario.item)
-            await inventoryPage.removeFromCart(inventoryItemScenario.item)
-            await headerPage.countItemsInEmptyCart()
+            await inventoryItemPage.addToCart(inventoryItemScenario.item)
+            await header.expectCartBadgeCount(1)
+            await inventoryItemPage.removeFromCart(inventoryItemScenario.item)
+            await inventoryItemPage.expectAddButtonVisible(
+                inventoryItemScenario.item,
+            )
+            await header.expectCartBadgeHidden()
         })
     }
 })

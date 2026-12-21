@@ -62,8 +62,8 @@ pnpm exec playwright show-report                     # open the last HTML report
 
 Notes:
 
-- `test:smoke` and `test:visual` rely on `@smoke` / `@visual` tags in test titles. No tests carry those tags yet, so those commands currently match nothing; tag tests as you add them (for example `test("... @smoke", ...)`).
-- Playwright runs Chromium, Firefox, and WebKit by default. Browser binaries must be installed first.
+- `test:smoke` and `test:visual` filter tests by tags in their titles. `@smoke` marks critical-path scenarios (login, add/remove items, cart, checkout), and `@visual` marks UI rendering/state checks (sort order, validation errors, confirmation screen). Tag new tests the same way, for example `test("... @smoke", ...)`.
+- Playwright runs Chromium, Firefox, and WebKit by default. Browser binaries must be installed first. The suite currently has 44 tests per browser (132 total).
 - On CI, tests retry twice and run with a single worker. Locally they run fully parallel with no retries.
 - Traces are captured on the first retry, and the HTML report is written to `playwright-report/`.
 
@@ -82,7 +82,7 @@ tests/
   spec/           Playwright spec files (*.spec.ts)
   pom/
     pages/        Page objects, one per screen
-    components/   Shared components (e.g. header)
+    components/   Shared components (e.g. header with cart badge assertions)
   scenarios/      Data tables consumed by specs
 docs/             Project documentation (see below)
 ```
@@ -111,7 +111,7 @@ Two GitHub Actions workflows run on pushes and pull requests to `main`:
 
 ## Contributing
 
-Contributions are welcome. Open an issue or pull request, keep new specs and page objects consistent with the conventions in [docs/testing.md](docs/testing.md), and run `pnpm lint` and `pnpm test:all` before pushing.
+Contributions are welcome. Open an issue or pull request, keep new specs and page objects consistent with the conventions in [docs/testing.md](docs/testing.md), tag critical tests with `@smoke` and UI checks with `@visual`, and run `pnpm lint` and `pnpm test:all` before pushing.
 
 ## Acknowledgments
 

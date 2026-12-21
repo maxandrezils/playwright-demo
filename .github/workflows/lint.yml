@@ -10,9 +10,13 @@ jobs:
   lint:
     runs-on: ubuntu-latest # Use the latest Ubuntu environment
     steps:
-      - uses: actions/checkout@v3 # Checkout the code
-      - uses: actions/setup-node@v3 # Set up Node.js environment
+      - uses: actions/checkout@v4 # Checkout the code
+      - uses: pnpm/action-setup@v4 # Use pnpm action to install pnpm
         with:
-          node-version: 16 # Specify the Node.js version
-      - run: npm install # Install dependencies
-      - run: npm run lint # Run your linting command
+          version: 8
+      - uses: actions/setup-node@v4 # Set up Node.js environment
+        with:
+          node-version: 20 # Specify the Node.js version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # Install dependencies
+      - run: pnpm lint # Run your linting command

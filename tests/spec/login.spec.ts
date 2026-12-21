@@ -8,7 +8,8 @@ test.describe("Login Scenarios:", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/")
     })
-    test("Login with valid credentials", async ({ page }) => {
+
+    test("Login with valid credentials @smoke", async ({ page }) => {
         const loginPage = new LoginPage(page)
         const inventoryPage = new InventoryPage(page)
         await loginPage.login("standard_user", "secret_sauce")
@@ -26,15 +27,12 @@ test.describe("Login Scenarios:", () => {
         })
     }
 
-    test("Logout of SauceLabs demo site", async ({ page }) => {
+    test("Logout of SauceLabs demo site @smoke", async ({ page }) => {
         const loginPage = new LoginPage(page)
         const header = new Header(page)
         await loginPage.login("standard_user", "secret_sauce")
         await header.logout()
         await expect(loginPage.usernameInput).toBeVisible()
-    })
-
-    test.afterEach(async ({ page }) => {
-        await page.close()
+        await expect(page).toHaveURL(/\/$/)
     })
 })

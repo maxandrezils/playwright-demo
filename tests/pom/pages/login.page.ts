@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 
 export class LoginPage {
     readonly page: Page
@@ -22,7 +22,6 @@ export class LoginPage {
     }
 
     async expectErrorMessage(message: string) {
-        const errorMessageText = await this.errorMessage.textContent()
-        expect(errorMessageText).toContain(message)
+        await expect(this.errorMessage).toContainText(message)
     }
 }

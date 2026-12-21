@@ -9,18 +9,21 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: pnpm/action-setup@v2 # Use pnpm action to install pnpm
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # Use pnpm action to install pnpm
         with:
-          node-version: 18 # Inherit node version from setup-node
           version: 8
+      - uses: actions/setup-node@v4 # Set up Node.js environment
+        with:
+          node-version: 20
+          cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile # Use pnpm install
       - name: Install Playwright Browsers
-        run: pnpm playwright install --with-deps # Use pnpm for playwright install
+        run: pnpm exec playwright install --with-deps # Use pnpm for playwright install
       - name: Run Playwright tests
-        run: pnpm playwright test # Use pnpm for running tests
-      - uses: actions/upload-artifact@v3
+        run: pnpm exec playwright test # Use pnpm for running tests
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-report
