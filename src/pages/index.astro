@@ -1,0 +1,123 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs" showChrome={false} protectedPage={false} />
+
+<div class="login_page">
+    <div class="login_container">
+        <div class="login_credentials">
+            <h2>Accepted usernames are:</h2>
+            <ul>
+                <li>standard_user</li>
+                <li>locked_out_user</li>
+                <li>problem_user</li>
+                <li>performance_glitch_user</li>
+                <li>error_user</li>
+                <li>visual_user</li>
+            </ul>
+            <h2 style="margin-top: 20px;">Password for all users:</h2>
+            <p>secret_sauce</p>
+        </div>
+
+        <form class="login-form" id="login-form" novalidate>
+            <h3
+                class="error-message-container"
+                data-test="error"
+                id="login-error"
+                hidden
+            >
+            </h3>
+            <label class="form_label" for="user-name">Username</label>
+            <input
+                class="form_input"
+                id="user-name"
+                name="user-name"
+                type="text"
+                autocomplete="username"
+                placeholder="Username"
+                data-test="username"
+            />
+            <label class="form_label" for="password">Password</label>
+            <input
+                class="form_input"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Password"
+                data-test="password"
+            />
+            <input
+                class="btn btn_primary btn_full"
+                id="login-button"
+                type="submit"
+                value="Login"
+                data-test="login-button"
+            />
+        </form>
+    </div>
+</div>
+
+<script>
+    import { setSession } from "../scripts/store"
+
+    const USERS = [
+        "standard_user",
+        "locked_out_user",
+        "problem_user",
+        "performance_glitch_user",
+        "error_user",
+        "visual_user",
+    ]
+    const PASSWORD = "secret_sauce"
+
+    const form = document.getElementById("login-form") as HTMLFormElement
+    const usernameInput = document.querySelector<HTMLInputElement>(
+        '[data-test="username"]',
+    ) as HTMLInputElement
+    const passwordInput = document.querySelector<HTMLInputElement>(
+        '[data-test="password"]',
+    ) as HTMLInputElement
+    const errorBox = document.getElementById(
+        "login-error",
+    ) as HTMLHeadingElement
+
+    function showError(message: string) {
+        errorBox.textContent = message
+        errorBox.hidden = false
+        usernameInput.classList.add("input_error")
+        passwordInput.classList.add("input_error")
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault()
+        const username = usernameInput.value.trim()
+        const password = passwordInput.value
+
+        usernameInput.classList.remove("input_error")
+        passwordInput.classList.remove("input_error")
+
+        if (!username) {
+            showError("Epic sadface: Username is required")
+            return
+        }
+        if (!password) {
+            showError("Epic sadface: Password is required")
+            return
+        }
+        if (username === "locked_out_user" && password === PASSWORD) {
+            showError("Epic sadface: Sorry, this user has been locked out.")
+            return
+        }
+        if (!USERS.includes(username) || password !== PASSWORD) {
+            showError(
+                "Epic sadface: Username and password do not match any user in this service",
+            )
+            return
+        }
+
+        setSession(username)
+        window.location.href = "/inventory.html"
+    })
+</script>

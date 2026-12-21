@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Test.allTheThings() T-Shirt (Red)">
+  <rect width="200" height="200" rx="28" fill="#fdeeee"/>
+  <path d="M72 40l28 14 28-14 38 28-22 26-14-10v76H70V84L56 94 34 68z" fill="#e2231a"/>
+  <path d="M78 52c8 12 36 12 44 0" fill="none" stroke="#a8140d" stroke-width="6" stroke-linecap="round"/>
+  <rect x="86" y="92" width="28" height="8" rx="4" fill="#fff"/>
+  <rect x="86" y="108" width="28" height="8" rx="4" fill="#fff"/>
+</svg>

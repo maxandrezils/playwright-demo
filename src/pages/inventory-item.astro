@@ -1,0 +1,92 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Product">
+    <div class="page">
+        <a
+            class="btn btn_secondary btn_small"
+            href="/inventory.html"
+            data-test="back-to-products"
+            style="margin-bottom: 16px;"
+        >
+            ← Back to products
+        </a>
+        <div class="inventory_details" id="inventory-item"></div>
+    </div>
+</Layout>
+
+<script>
+    import {
+        findProductById,
+        formatPrice,
+        products,
+    } from "../data/products"
+    import {
+        addToCart,
+        isInCart,
+        removeFromCart,
+        requireAuth,
+        updateCartBadge,
+    } from "../scripts/store"
+
+    requireAuth()
+
+    const container = document.getElementById(
+        "inventory-item",
+    ) as HTMLDivElement
+    const params = new URLSearchParams(window.location.search)
+    const id = Number(params.get("id"))
+    const product = findProductById(id) ?? products[0]
+
+    function render() {
+        container.replaceChildren()
+
+        const imageWrap = document.createElement("div")
+        imageWrap.className = "inventory_details_img"
+        const image = document.createElement("img")
+        image.src = product.image
+        image.alt = product.name
+        imageWrap.appendChild(image)
+
+        const info = document.createElement("div")
+        info.className = "inventory_details_desc_container"
+
+        const name = document.createElement("h2")
+        name.className = "inventory_details_name"
+        name.textContent = product.name
+
+        const description = document.createElement("p")
+        description.className = "inventory_details_desc"
+        description.textContent = product.description
+
+        const price = document.createElement("div")
+        price.className = "inventory_details_price"
+        price.textContent = formatPrice(product.price)
+
+        const inCart = isInCart(product.slug)
+        const button = document.createElement("button")
+        button.type = "button"
+        button.className = "btn btn_primary btn_inventory"
+        const action = inCart ? "remove" : "add-to-cart"
+        button.id = `${action}-${product.slug}`
+        button.dataset.test = `${action}-${product.slug}`
+        button.textContent = inCart ? "Remove" : "Add to cart"
+
+        button.addEventListener("click", () => {
+            if (isInCart(product.slug)) {
+                removeFromCart(product.slug)
+            } else {
+                addToCart(product.slug)
+            }
+            updateCartBadge()
+            render()
+        })
+
+        info.append(name, description, price, button)
+        container.append(imageWrap, info)
+    }
+
+    render()
+    updateCartBadge()
+</script>

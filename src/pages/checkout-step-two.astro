@@ -1,0 +1,116 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Checkout Overview">
+    <div class="page">
+        <h1 class="page_title">Checkout: Overview</h1>
+        <div class="checkout_contents">
+            <div>
+                <div class="checkout_summary_list" id="summary-list"></div>
+            </div>
+            <aside class="summary_card">
+                <div class="summary_row">
+                    <span>Item total:</span>
+                    <strong id="subtotal">$0.00</strong>
+                </div>
+                <div class="summary_row">
+                    <span>Tax:</span>
+                    <strong id="tax">$0.00</strong>
+                </div>
+                <div class="summary_row summary_total">
+                    <span>Total:</span>
+                    <strong id="total">$0.00</strong>
+                </div>
+            </aside>
+        </div>
+        <div class="checkout_footer">
+            <a
+                class="btn btn_secondary"
+                href="/cart.html"
+                data-test="cancel"
+            >
+                Cancel
+            </a>
+            <button
+                class="btn btn_primary"
+                type="button"
+                data-test="finish"
+                id="finish-button"
+            >
+                Finish
+            </button>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { findProductBySlug, formatPrice } from "../data/products"
+    import {
+        cartSlugs,
+        cartSubtotal,
+        cartTax,
+        cartTotal,
+        clearCart,
+        requireAuth,
+        updateCartBadge,
+    } from "../scripts/store"
+
+    requireAuth()
+
+    const list = document.getElementById("summary-list") as HTMLDivElement
+    const subtotalEl = document.getElementById("subtotal") as HTMLElement
+    const taxEl = document.getElementById("tax") as HTMLElement
+    const totalEl = document.getElementById("total") as HTMLElement
+    const finishButton = document.getElementById(
+        "finish-button",
+    ) as HTMLButtonElement
+
+    function renderSummary() {
+        list.replaceChildren()
+        for (const slug of cartSlugs()) {
+            const product = findProductBySlug(slug)
+            if (!product) continue
+
+            const row = document.createElement("div")
+            row.className = "cart_item"
+
+            const image = document.createElement("img")
+            image.src = product.image
+            image.alt = product.name
+
+            const info = document.createElement("div")
+            info.className = "cart_item_info"
+
+            const name = document.createElement("span")
+            name.className = "inventory_item_name"
+            name.textContent = product.name
+
+            const description = document.createElement("div")
+            description.className = "inventory_item_desc"
+            description.textContent = product.description
+
+            info.append(name, description)
+
+            const price = document.createElement("div")
+            price.className = "cart_item_price"
+            price.textContent = formatPrice(product.price)
+
+            row.append(image, info, price)
+            list.appendChild(row)
+        }
+
+        subtotalEl.textContent = formatPrice(cartSubtotal())
+        taxEl.textContent = formatPrice(cartTax())
+        totalEl.textContent = formatPrice(cartTotal())
+    }
+
+    finishButton.addEventListener("click", () => {
+        clearCart()
+        updateCartBadge()
+        window.location.href = "/checkout-complete.html"
+    })
+
+    renderSummary()
+    updateCartBadge()
+</script>

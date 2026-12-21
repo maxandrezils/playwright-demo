@@ -1,0 +1,119 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Products">
+    <div class="page">
+        <div class="inventory_toolbar">
+            <h1 class="page_title" style="margin: 0;">Products</h1>
+            <select
+                class="product_sort_container"
+                data-test="product_sort_container"
+                aria-label="Sort products"
+            >
+                <option value="az">Name (A to Z)</option>
+                <option value="za">Name (Z to A)</option>
+                <option value="lohi">Price (low to high)</option>
+                <option value="hilo">Price (high to low)</option>
+            </select>
+        </div>
+
+        <div class="inventory_list" id="inventory-list"></div>
+    </div>
+</Layout>
+
+<script>
+    import {
+        formatPrice,
+        type Product,
+        products,
+    } from "../data/products"
+    import {
+        addToCart,
+        isInCart,
+        removeFromCart,
+        requireAuth,
+        updateCartBadge,
+    } from "../scripts/store"
+
+    requireAuth()
+
+    const list = document.getElementById("inventory-list") as HTMLDivElement
+    const sortSelect = document.querySelector<HTMLSelectElement>(
+        '[data-test="product_sort_container"]',
+    ) as HTMLSelectElement
+
+    function sortedProducts(order: string): Product[] {
+        const items = [...products]
+        switch (order) {
+            case "za":
+                return items.sort((a, b) => b.name.localeCompare(a.name))
+            case "lohi":
+                return items.sort((a, b) => a.price - b.price)
+            case "hilo":
+                return items.sort((a, b) => b.price - a.price)
+            default:
+                return items.sort((a, b) => a.name.localeCompare(b.name))
+        }
+    }
+
+    function renderInventory() {
+        list.replaceChildren()
+        for (const product of sortedProducts(sortSelect.value)) {
+            const inCart = isInCart(product.slug)
+
+            const article = document.createElement("article")
+            article.className = "inventory_item"
+
+            const imageWrap = document.createElement("div")
+            imageWrap.className = "inventory_item_img"
+            const image = document.createElement("img")
+            image.src = product.image
+            image.alt = product.name
+            imageWrap.appendChild(image)
+
+            const nameLink = document.createElement("a")
+            nameLink.className = "inventory_item_name"
+            nameLink.id = `item_${product.id}_title_link`
+            nameLink.href = `/inventory-item.html?id=${product.id}`
+            nameLink.textContent = product.name
+
+            const description = document.createElement("p")
+            description.className = "inventory_item_desc"
+            description.textContent = product.description
+
+            const footer = document.createElement("div")
+            footer.className = "inventory_item_footer"
+
+            const price = document.createElement("span")
+            price.className = "inventory_item_price"
+            price.textContent = formatPrice(product.price)
+
+            const button = document.createElement("button")
+            button.type = "button"
+            button.className = "btn btn_small btn_inventory"
+            const action = inCart ? "remove" : "add-to-cart"
+            button.id = `${action}-${product.slug}`
+            button.dataset.test = `${action}-${product.slug}`
+            button.textContent = inCart ? "Remove" : "Add to cart"
+
+            button.addEventListener("click", () => {
+                if (isInCart(product.slug)) {
+                    removeFromCart(product.slug)
+                } else {
+                    addToCart(product.slug)
+                }
+                updateCartBadge()
+                renderInventory()
+            })
+
+            footer.append(price, button)
+            article.append(imageWrap, nameLink, description, footer)
+            list.appendChild(article)
+        }
+    }
+
+    sortSelect.addEventListener("change", renderInventory)
+    renderInventory()
+    updateCartBadge()
+</script>

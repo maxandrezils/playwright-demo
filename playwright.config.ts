@@ -13,9 +13,15 @@ export default defineConfig({
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: 'html',
     /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+    /* Start the local Astro store before running the tests. */
+    webServer: {
+        command: 'pnpm build && node scripts/serve.mjs 4322',
+        url: 'http://127.0.0.1:4322/',
+        reuseExistingServer: !process.env.CI,
+    },
     use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-        baseURL: 'https://www.saucedemo.com/',
+        baseURL: process.env.BASE_URL ?? 'http://127.0.0.1:4322/',
         ignoreHTTPSErrors: true,
         trace: 'on-first-retry',
         navigationTimeout: 60000,

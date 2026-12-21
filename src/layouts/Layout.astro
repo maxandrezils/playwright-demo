@@ -1,0 +1,164 @@
+---
+import "../styles/global.css"
+
+interface Props {
+    title: string
+    showChrome?: boolean
+    protectedPage?: boolean
+}
+
+const {
+    title,
+    showChrome = true,
+    protectedPage = showChrome,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="Swag Labs demo store built with Astro" />
+        <title>{title}</title>
+        {
+            protectedPage && (
+                <script is:inline>
+                    if (!localStorage.getItem("saucedemo.session")) {
+                        window.location.replace("/")
+                    }
+                </script>
+            )
+        }
+    </head>
+    <body>
+        <header class="header">
+            <div class="header_container">
+                {
+                    showChrome && (
+                        <button
+                            id="react-burger-menu-btn"
+                            class="bm-burger-button"
+                            type="button"
+                            aria-label="Open Menu"
+                        >
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </button>
+                    )
+                }
+                <a class="header_logo" href={showChrome ? "/inventory.html" : "/"}>
+                    Swag Labs
+                </a>
+                {
+                    showChrome && (
+                        <div
+                            id="shopping_cart_container"
+                            class="shopping_cart_container"
+                        >
+                            <a
+                                class="shopping_cart_link"
+                                href="/cart.html"
+                                aria-label="Cart"
+                            >
+                                <span aria-hidden="true">🛒</span>
+                            </a>
+                        </div>
+                    )
+                }
+            </div>
+        </header>
+
+        {
+            showChrome && (
+                <>
+                    <div class="bm-overlay" data-menu-overlay></div>
+                    <aside class="bm-menu-wrap" aria-label="Menu">
+                        <div class="bm-menu-header">
+                            <button
+                                id="react-burger-cross-btn"
+                                class="bm-cross-button"
+                                type="button"
+                                aria-label="Close Menu"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <nav class="bm-item-list">
+                            <a
+                                class="menu-item"
+                                href="/inventory.html"
+                                aria-label="All Items"
+                            >
+                                All Items
+                            </a>
+                            <a
+                                class="menu-item"
+                                href="https://saucelabs.com/"
+                                aria-label="About"
+                            >
+                                About
+                            </a>
+                            <button
+                                class="menu-item"
+                                type="button"
+                                data-test="reset-sidebar-link"
+                            >
+                                Reset App State
+                            </button>
+                            <a
+                                class="menu-item menu-item--danger"
+                                href="/"
+                                data-test="logout-sidebar-link"
+                            >
+                                Logout
+                            </a>
+                        </nav>
+                    </aside>
+                </>
+            )
+        }
+
+        <main>
+            <slot />
+        </main>
+
+        <script>
+            import { clearCart, clearSession, updateCartBadge } from "../scripts/store"
+
+            updateCartBadge()
+
+            const openMenu = () => document.body.classList.add("menu-open")
+            const closeMenu = () => document.body.classList.remove("menu-open")
+
+            document
+                .getElementById("react-burger-menu-btn")
+                ?.addEventListener("click", openMenu)
+            document
+                .getElementById("react-burger-cross-btn")
+                ?.addEventListener("click", closeMenu)
+            document
+                .querySelector("[data-menu-overlay]")
+                ?.addEventListener("click", closeMenu)
+
+            document
+                .querySelector('[data-test="reset-sidebar-link"]')
+                ?.addEventListener("click", () => {
+                    clearCart()
+                    updateCartBadge()
+                    closeMenu()
+                    window.location.href = "/inventory.html"
+                })
+
+            document
+                .querySelector('[data-test="logout-sidebar-link"]')
+                ?.addEventListener("click", (event) => {
+                    event.preventDefault()
+                    clearSession()
+                    clearCart()
+                    window.location.href = "/"
+                })
+        </script>
+    </body>
+</html>

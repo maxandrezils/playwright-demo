@@ -1,0 +1,114 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Your Cart">
+    <div class="page">
+        <h1 class="page_title">Your Cart</h1>
+        <div class="cart_list" id="cart-list"></div>
+        <div class="cart_footer">
+            <a
+                class="btn btn_secondary"
+                href="/inventory.html"
+                data-test="continue-shopping"
+            >
+                Continue Shopping
+            </a>
+            <button
+                class="btn btn_primary"
+                type="button"
+                data-test="checkout"
+                id="checkout-button"
+            >
+                Checkout
+            </button>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { findProductBySlug, formatPrice } from "../data/products"
+    import {
+        cartSlugs,
+        removeFromCart,
+        requireAuth,
+        updateCartBadge,
+    } from "../scripts/store"
+
+    requireAuth()
+
+    const list = document.getElementById("cart-list") as HTMLDivElement
+    const checkoutButton = document.getElementById(
+        "checkout-button",
+    ) as HTMLButtonElement
+
+    function renderCart() {
+        list.replaceChildren()
+        const slugs = cartSlugs()
+
+        if (slugs.length === 0) {
+            const empty = document.createElement("div")
+            empty.className = "empty_state"
+            empty.textContent = "Your cart is empty. Add some products first."
+            list.appendChild(empty)
+            return
+        }
+
+        for (const slug of slugs) {
+            const product = findProductBySlug(slug)
+            if (!product) continue
+
+            const row = document.createElement("div")
+            row.className = "cart_item"
+
+            const image = document.createElement("img")
+            image.src = product.image
+            image.alt = product.name
+
+            const info = document.createElement("div")
+            info.className = "cart_item_info"
+
+            const name = document.createElement("a")
+            name.className = "inventory_item_name"
+            name.href = `/inventory-item.html?id=${product.id}`
+            name.textContent = product.name
+
+            const description = document.createElement("div")
+            description.className = "inventory_item_desc"
+            description.textContent = product.description
+
+            info.append(name, description)
+
+            const price = document.createElement("div")
+            price.className = "cart_item_price"
+            price.textContent = formatPrice(product.price)
+
+            const remove = document.createElement("button")
+            remove.type = "button"
+            remove.className = "btn btn_secondary btn_small"
+            remove.dataset.test = `remove-${product.slug}`
+            remove.id = `remove-${product.slug}`
+            remove.textContent = "Remove"
+            remove.addEventListener("click", () => {
+                removeFromCart(product.slug)
+                updateCartBadge()
+                renderCart()
+            })
+
+            row.append(image, info, price, remove)
+            list.appendChild(row)
+        }
+    }
+
+    checkoutButton.addEventListener("click", () => {
+        if (cartSlugs().length === 0) {
+            const empty = list.querySelector(".empty_state")
+            if (empty) empty.textContent = "Your cart is empty. Add some products first."
+            return
+        }
+        window.location.href = "/checkout-step-one.html"
+    })
+
+    renderCart()
+    updateCartBadge()
+</script>

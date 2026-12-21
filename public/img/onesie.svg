@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sauce Labs Onesie">
+  <rect width="200" height="200" rx="28" fill="#fff7e8"/>
+  <path d="M72 44l18 10h20l18-10 22 26-20 18v46l14 14-10 18-16-12-12 12h-16l-12-12-16 12-10-18 14-14V88L56 70z" fill="#ffc857"/>
+  <circle cx="88" cy="128" r="5" fill="#132322"/>
+  <circle cx="112" cy="128" r="5" fill="#132322"/>
+  <path d="M92 84h16" stroke="#132322" stroke-width="5" stroke-linecap="round"/>
+</svg>

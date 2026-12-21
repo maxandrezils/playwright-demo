@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sauce Labs Bike Light">
+  <rect width="200" height="200" rx="28" fill="#fdf1ee"/>
+  <circle cx="88" cy="100" r="46" fill="#e2231a"/>
+  <circle cx="88" cy="100" r="30" fill="#ff7a70"/>
+  <circle cx="88" cy="100" r="14" fill="#fff3d6"/>
+  <path d="M134 78l40-18-10 40-30-6z" fill="#ffd166"/>
+  <rect x="62" y="146" width="52" height="12" rx="6" fill="#132322"/>
+</svg>

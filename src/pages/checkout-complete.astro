@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Checkout Complete">
+    <div class="page">
+        <div class="checkout_complete_container">
+            <div class="pony_express" aria-hidden="true">🎉</div>
+            <h2 class="complete-header order_confirmation thank_you_message">
+                Thank you for your order!
+            </h2>
+            <p class="complete-text">
+                Your order has been dispatched, and will arrive just as fast as
+                the pony can get there!
+            </p>
+            <a
+                class="btn btn_primary"
+                href="/inventory.html"
+                data-test="back-to-products"
+            >
+                Back Home
+            </a>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { requireAuth } from "../scripts/store"
+
+    requireAuth()
+</script>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sauce Labs Backpack">
+  <rect width="200" height="200" rx="28" fill="#eef7f3"/>
+  <path d="M70 62c0-18 12-30 30-30s30 12 30 30" fill="none" stroke="#1f3d3a" stroke-width="10" stroke-linecap="round"/>
+  <rect x="52" y="58" width="96" height="108" rx="24" fill="#3ddc97"/>
+  <rect x="64" y="108" width="72" height="44" rx="12" fill="#2bb97c"/>
+  <rect x="78" y="118" width="44" height="6" rx="3" fill="#1f3d3a"/>
+  <path d="M52 86h96" stroke="#1f3d3a" stroke-width="6"/>
+  <circle cx="100" cy="86" r="8" fill="#132322"/>
+</svg>

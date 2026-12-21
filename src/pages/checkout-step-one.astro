@@ -1,0 +1,110 @@
+---
+import Layout from "../layouts/Layout.astro"
+---
+
+<Layout title="Swag Labs - Checkout">
+    <div class="page">
+        <h1 class="page_title">Checkout: Your Information</h1>
+        <form class="form_card" id="checkout-form" novalidate>
+            <h3
+                class="error-message-container"
+                data-test="error"
+                id="checkout-error"
+                hidden
+            >
+            </h3>
+            <div class="form_row">
+                <label class="form_label" for="first-name">First Name</label>
+                <input
+                    class="form_input"
+                    id="first-name"
+                    name="firstName"
+                    type="text"
+                    autocomplete="given-name"
+                    data-test="firstName"
+                />
+            </div>
+            <div class="form_row">
+                <label class="form_label" for="last-name">Last Name</label>
+                <input
+                    class="form_input"
+                    id="last-name"
+                    name="lastName"
+                    type="text"
+                    autocomplete="family-name"
+                    data-test="lastName"
+                />
+            </div>
+            <div class="form_row">
+                <label class="form_label" for="postal-code">Zip/Postal Code</label>
+                <input
+                    class="form_input"
+                    id="postal-code"
+                    name="postalCode"
+                    type="text"
+                    autocomplete="postal-code"
+                    data-test="postalCode"
+                />
+            </div>
+            <div class="checkout_footer">
+                <a
+                    class="btn btn_secondary"
+                    href="/cart.html"
+                    data-test="cancel"
+                >
+                    Cancel
+                </a>
+                <input
+                    class="submit-button btn_primary cart_button btn"
+                    id="continue"
+                    type="submit"
+                    value="Continue"
+                    data-test="continue"
+                />
+            </div>
+        </form>
+    </div>
+</Layout>
+
+<script>
+    import { requireAuth, saveCheckoutInfo } from "../scripts/store"
+
+    requireAuth()
+
+    const form = document.getElementById("checkout-form") as HTMLFormElement
+    const errorBox = document.getElementById(
+        "checkout-error",
+    ) as HTMLHeadingElement
+    const firstName = document.getElementById("first-name") as HTMLInputElement
+    const lastName = document.getElementById("last-name") as HTMLInputElement
+    const postalCode = document.getElementById(
+        "postal-code",
+    ) as HTMLInputElement
+
+    function showError(message: string) {
+        errorBox.textContent = message
+        errorBox.hidden = false
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault()
+        if (!firstName.value.trim()) {
+            showError("Error: First Name is required")
+            return
+        }
+        if (!lastName.value.trim()) {
+            showError("Error: Last Name is required")
+            return
+        }
+        if (!postalCode.value.trim()) {
+            showError("Error: Postal Code is required")
+            return
+        }
+        saveCheckoutInfo({
+            firstName: firstName.value.trim(),
+            lastName: lastName.value.trim(),
+            postalCode: postalCode.value.trim(),
+        })
+        window.location.href = "/checkout-step-two.html"
+    })
+</script>

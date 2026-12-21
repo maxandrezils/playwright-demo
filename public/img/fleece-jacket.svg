@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sauce Labs Fleece Jacket">
+  <rect width="200" height="200" rx="28" fill="#eef2f7"/>
+  <path d="M76 38l24 16 24-16 40 30-20 28-10-8v80H66V88l-10 8-20-28z" fill="#2f5d8a"/>
+  <path d="M100 54v94" stroke="#1f3d3a" stroke-width="5"/>
+  <path d="M86 72h28l-6 52H92z" fill="#3d76ad"/>
+  <rect x="66" y="154" width="68" height="12" rx="4" fill="#1f3d3a"/>
+</svg>
