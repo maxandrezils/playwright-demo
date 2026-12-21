@@ -16,7 +16,7 @@ jobs:
           version: 12
       - uses: actions/setup-node@v4 # Set up Node.js environment
         with:
-          node-version: 20 # Specify the Node.js version
+          node-version: 22.23.4 # Astro 7 requires Node >=22.23.4
           cache: pnpm
       - run: pnpm install --frozen-lockfile # Install dependencies
       - run: pnpm lint # Run your linting command

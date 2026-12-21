@@ -104,5 +104,5 @@ Tag new tests when they fit a suite: `@smoke` for critical-path checks and `@vis
 - **Untested menu actions.** Reset App State, All Items, About, and direct navigation to protected pages without a session are not covered yet; see `TODO`.
 - **No `test` script.** `package.json` defines `test:all`, `test:smoke`, and `test:visual`; use `pnpm test:all` (or `pnpm exec playwright test`).
 - **Lint is format-only.** `pnpm lint` runs `biome format --write ./tests`, which rewrites files and ignores `src/`.
-- **CI lint is format-only.** Both workflows use pnpm 12, Node 20, current action versions (`checkout@v4`, `setup-node@v4`, `pnpm/action-setup@v4`, `upload-artifact@v4`), and `pnpm install --frozen-lockfile`. The lint job runs `pnpm lint`, which rewrites `tests/` with Biome but does not fail on unformatted code or check `src/`.
+- **CI lint is format-only.** Both workflows use pnpm 12, Node 22.23.4, current action versions (`checkout@v4`, `setup-node@v4`, `pnpm/action-setup@v4`, `upload-artifact@v4`), and `pnpm install --frozen-lockfile`. The lint job runs `pnpm lint`, which rewrites `tests/` with Biome but does not fail on unformatted code or check `src/`.
 - **WebKit and Firefox** require their Playwright browser binaries to be installed (`pnpm exec playwright install --with-deps`).
